@@ -1,0 +1,48 @@
+-- 1. Core Banking Portfolio KPIs
+Total Loan Disbursed = SUM('banking_financial_data'[Loan_Amount_INR])
+
+Total Deposits = SUM('banking_financial_data'[Deposit_Balance_INR])
+
+Loan to Deposit Ratio (LDR) % = 
+DIVIDE([Total Loan Disbursed], [Total Deposits], 0)
+
+Total Interest Income = SUM('banking_financial_data'[Interest_Income_INR])
+
+Net Interest Income (NII) = SUM('banking_financial_data'[Net_Interest_Income_INR])
+
+Net Interest Margin (NIM) % = 
+DIVIDE([Net Interest Income (NII)], [Total Loan Disbursed], 0)
+
+Total Net Profit = SUM('banking_financial_data'[Net_Profit_INR])
+
+-- 2. Risk & Asset Quality (NPA) KPIs
+Total Loans Count = DISTINCTCOUNT('banking_financial_data'[Loan_ID])
+
+NPA Loan Amount = 
+CALCULATE(
+    SUM('banking_financial_data'[Loan_Amount_INR]),
+    'banking_financial_data'[Loan_Status] = "NPA (Default)"
+)
+
+Gross NPA Ratio % = 
+DIVIDE([NPA Loan Amount], [Total Loan Disbursed], 0)
+
+Overdue Loans Count = 
+CALCULATE(
+    DISTINCTCOUNT('banking_financial_data'[Loan_ID]),
+    'banking_financial_data'[Loan_Status] = "Overdue (30+ DPD)"
+)
+
+Avg CIBIL Score = AVERAGE('banking_financial_data'[CIBIL_Score])
+
+Avg Interest Rate % = AVERAGE('banking_financial_data'[Interest_Rate_Pct])
+
+-- 3. Time Intelligence
+Previous Month Disbursement = 
+CALCULATE(
+    [Total Loan Disbursed],
+    DATEADD('banking_financial_data'[Disbursement_Date], -1, MONTH)
+)
+
+MoM Disbursement Growth % = 
+DIVIDE([Total Loan Disbursed] - [Previous Month Disbursement], [Previous Month Disbursement], 0)
